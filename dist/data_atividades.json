@@ -1,5 +1,5 @@
 {
-  "geradoEm": "2026-12-10T16:29:35",
+  "geradoEm": "2026-12-10T23:59:59",
   "statusOptions": [
     "Continuidade da Semana Anterior",
     "A Fazer",
@@ -14,6 +14,17 @@
     "Lohany"
   ],
   "atividades": [
+    {
+      "id": "432c5ab5-32d3-8196-ae40-e1316f65f218",
+      "nome": "teste implantação portal",
+      "setor": "Gustavo",
+      "responsavel": "Gustavo",
+      "prioridade": "Média",
+      "status": "A Fazer",
+      "semana": "2026-12-07",
+      "obs": "",
+      "origem": ""
+    },
     {
       "id": "406c5ab5-32d3-8124-8b5a-ff8a6c9dbaee",
       "nome": "Revisão do processo de indicadores no portal - cobrar o Felipe",
