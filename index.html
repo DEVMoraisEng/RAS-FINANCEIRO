@@ -456,7 +456,7 @@ function isSeedData(){ return ATIV.length && String(ATIV[0].id).startsWith("seed
 async function boot(){
   let setores = [];
   try{
-    const a = await fetch("dist/data_atividades.json").then(r=>{if(!r.ok)throw 0;return r.json()});
+    const a = await RasOffline.lerDados("dist/data_atividades.json", "atividades");   // banco no endereço novo, se ligado; senão o arquivo
     ATIV = a.atividades || [];
     setores = a.setorOptions || [];
     window._geradoEm = a.geradoEm || "";
