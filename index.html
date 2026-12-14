@@ -456,6 +456,18 @@ function segundaAtual(){ return isoMonday(new Date()); }
 function segundaAnterior(){ const d=new Date(); d.setDate(d.getDate()-7); return isoMonday(d); }
 function isSeedData(){ return ATIV.length && String(ATIV[0].id).startsWith("seed"); }
 
+/* PENDÊNCIAS NA SEMANA ATUAL (14/12/2026): o que não foi concluído em semana anterior aparece na semana
+   atual já ao abrir, sem esperar o robô de domingo (rollover_semana.py), com a mesma regra dele. Ao abrir,
+   nada é gravado (o dado do aparelho pode estar velho); a semana nova é gravada quando alguém mexe no item. */
+function puxarPendencias(lista, semana){
+  lista.forEach(a=>{
+    if(!a.semana || a.status==="Concluído" || a.semana.slice(0,10)>=semana) return;
+    a._atrasada = true;
+    a.semana = semana;
+    if(a.status!=="Em Andamento") a.status = "Continuidade da Semana Anterior";
+  });
+}
+
 async function boot(){
   let setores = [];
   try{
@@ -468,6 +480,7 @@ async function boot(){
      neste aparelho e ainda não está no arquivo publicado (fila ou recém-
      enviado). Sem isto, recarregar sem internet "apagava" o preenchido. */
   ATIV = RasOffline.aplicar({ativ:ATIV, geradoEm:window._geradoEm}).ativ;
+  if(!isSeedData()) puxarPendencias(ATIV, segundaAtual());
 
   // Setores = opções do Notion (na ordem definida lá). Sem elas, cai no
   // fallback. Em ambos os casos, junta qualquer setor que apareça nos dados
@@ -748,8 +761,16 @@ function _changeFieldUma(id, field, value){
   a[field] = value;
   if(field==="semana") recomputarSeletorSemanas();
   render();
-  if(local){ RasOffline.editarCriacao(id, field, value); return; }
-  if(WRITE_ENDPOINT){ post({action:"update", id, field, value}); }
+  const grava = (campo, v) => {
+    if(local){ RasOffline.editarCriacao(id, campo, v); return; }
+    if(WRITE_ENDPOINT){ post({action:"update", id, field:campo, value:v}); }
+  };
+  if(a._atrasada){   // item puxado de semana anterior: grava junto a semana e o status mostrados
+    delete a._atrasada;
+    if(field!=="semana") grava("semana", a.semana);
+    if(field!=="status") grava("status", a.status);
+  }
+  grava(field, value);
 }
 
 // Edição do NOME da atividade direto na tabela (célula contenteditable).
