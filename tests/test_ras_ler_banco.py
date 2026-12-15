@@ -217,5 +217,18 @@ def test_pasta_desconhecida_nao_chama_a_api():
 
 def test_boot_le_pelo_lerDados():
     html = (RAIZ / "index.html").read_text(encoding="utf-8")
-    assert 'RasOffline.lerDados("dist/data_atividades.json", "atividades")' in html
+    assert 'RasOffline.lerDados("dist/data_atividades.json", "atividades"' in html
     assert 'await fetch("dist/data_atividades.json")' not in html
+
+
+def test_ao_vivo_rele_sem_perder_semana():
+    """Outra tela gravou nesta RAS: o ras-offline.js chama rasAoVivoRecarregar,
+    que relê só do banco (soBanco), mantém a semana escolhida e a rolagem."""
+    html = (RAIZ / "index.html").read_text(encoding="utf-8")
+    js = (RAIZ / "ras-offline.js").read_text(encoding="utf-8")
+    assert "window.rasAoVivoRecarregar" in html
+    assert "await boot(semana)" in html
+    assert "soBanco:true" in html
+    assert "if(manter) return;" in html
+    assert "window.rasAoVivoRecarregar" in js
+    assert "'mudou'" in js or '"mudou"' in js

@@ -468,14 +468,14 @@ function puxarPendencias(lista, semana){
   });
 }
 
-async function boot(){
+async function boot(manter){
   let setores = [];
   try{
-    const a = await RasOffline.lerDados("dist/data_atividades.json", "atividades");   // banco no endereço novo, se ligado; senão o arquivo
+    const a = await RasOffline.lerDados("dist/data_atividades.json", "atividades", manter ? {soBanco:true} : undefined);   // banco no endereço novo, se ligado; senão o arquivo
     ATIV = a.atividades || [];
     setores = a.setorOptions || [];
     window._geradoEm = a.geradoEm || "";
-  }catch(e){ ATIV = SEED_ATIV.slice(); }
+  }catch(e){ if(manter) return; ATIV = SEED_ATIV.slice(); }
   /* OFFLINE (21/09/2026): reaplica por cima dos dados o que foi preenchido
      neste aparelho e ainda não está no arquivo publicado (fila ou recém-
      enviado). Sem isto, recarregar sem internet "apagava" o preenchido. */
@@ -500,7 +500,7 @@ async function boot(){
   // não tenham atividades), para o seletor e os botões sempre funcionarem.
   const weeks = [...new Set([...ATIV.map(x=>x.semana).filter(Boolean), SEG, ANT])].sort().reverse();
   const sel = document.getElementById("week");
-  sel.innerHTML = weeks.map(w=>`<option value="${w}" ${w===SEG?"selected":""}>${fmtBR(w)}${w===SEG?" (atual)":""}</option>`).join("") || `<option>—</option>`;
+  sel.innerHTML = weeks.map(w=>`<option value="${w}" ${w===(manter&&weeks.includes(manter)?manter:SEG)?"selected":""}>${fmtBR(w)}${w===SEG?" (atual)":""}</option>`).join("") || `<option>—</option>`;
   mostrarUltimaAtualizacao();
   render();
 }
@@ -1067,6 +1067,9 @@ function escapeAttr(s){ return escapeHtml(s).replace(/'/g,"&#39;"); }
    sido digitado. Agora so fecham pelo X, pelo Cancelar ou salvando. */
 
 boot();
+
+// AO VIVO: outra tela gravou nesta RAS -> relê do banco sem perder a semana nem a rolagem
+window.rasAoVivoRecarregar = async function(){ const y=window.scrollY, semana=currentWeek(); await boot(semana); window.scrollTo(0,y); };
 </script>
 </body>
 </html>
